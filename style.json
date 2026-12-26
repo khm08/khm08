@@ -1,0 +1,65 @@
+{
+  "brand": {
+    "name": "datametrician",
+    "handle": "@_datametrician",
+    "logo": "assets/logo/datametrician-logo-dark-theme.png",
+    "colors": {
+      "ink": "#0F1216",
+      "graphite": "#1A1F27",
+      "lime": "#C9F542",
+      "violet": "#8B7CFF",
+      "paper": "#EEF1F5",
+      "slate": "#8A94A6",
+      "mint": "#34D399",
+      "coral": "#F87171",
+      "amber": "#FBBF24"
+    },
+    "fonts": {
+      "heading": { "family": "Space Grotesk", "file": "assets/fonts/SpaceGrotesk-Bold.ttf", "weight": 700 },
+      "body": { "family": "Space Grotesk Medium", "file": "assets/fonts/SpaceGrotesk-Medium.ttf", "weight": 500 },
+      "mono": { "family": "JetBrains Mono", "file": "assets/fonts/JetBrainsMono-Medium.ttf", "weight": 500 },
+      "monoBold": { "family": "JetBrains Mono Bold", "file": "assets/fonts/JetBrainsMono-Bold.ttf", "weight": 700 }
+    }
+  },
+  "output": { "width": 1080, "height": 1920, "fps": 30, "videoCodec": "h264", "crf": 18, "audioCodec": "aac", "audioBitrate": "192k" },
+  "safeZones": { "top": 220, "bottom": 340, "left": 60, "right": 130 },
+  "captions": {
+    "wordsPerGroup": 3,
+    "fontSizePx": 64,
+    "centerYFrac": 0.66,
+    "maxWidthFrac": 0.82,
+    "textColor": "#EEF1F5",
+    "highlightColor": "#C9F542",
+    "activeWordScale": 1.12,
+    "inactiveOpacity": 0.4,
+    "background": "rgba(15,18,22,0.72)",
+    "cornerRadius": 18,
+    "strokePx": 0,
+    "uppercase": false
+  },
+  "zoom": { "base": 1.0, "punchIn": 1.12, "minGapSec": 3.0, "maxGapSec": 5.0, "easeFrames": 10 },
+  "cuts": {
+    "maxSilenceSec": 0.4,
+    "padBeforeSec": 0.1,
+    "padAfterSec": 0.14,
+    "audioDeclickFadeSec": 0.008,
+    "fillerWords": ["um", "uh", "erm", "uhh", "umm", "hmm", "mmm", "mm"],
+    "softFillers": ["like", "you know", "basically", "actually", "so yeah"],
+    "removeSoftFillers": false,
+    "retakeSimilarity": 0.8
+  },
+  "audio": {
+    "targetLufs": -14,
+    "truePeakDb": -1.5,
+    "lra": 11,
+    "denoise": "afftdn=nr=12:nf=-30",
+    "music": { "file": "", "volumeDb": -24, "duckDb": -10, "duckAttackMs": 60, "duckReleaseMs": 350, "fadeOutSec": 1.2 }
+  },
+  "hook": { "durationSec": 2.4, "fontSizePx": 88, "accentWordColor": "#C9F542" },
+  "lowerThird": { "name": "Kareem Makki", "sub": "@_datametrician", "showAtSec": 3.2, "durationSec": 4.0 },
+  "callouts": { "enabled": true, "maxCount": 4, "durationSec": 2.2, "fontSizePx": 72 },
+  "progressBar": { "enabled": true, "heightPx": 8, "color": "#C9F542", "track": "rgba(238,241,245,0.12)", "position": "top" },
+  "endCard": { "durationSec": 2.6, "cta": "Follow @_datametrician", "sub": "for data that holds up", "showLogo": true },
+  "transitions": { "fadeInSec": 0.4, "fadeOutSec": 0.7, "audioFadeOutSec": 0.7 },
+  "transcription": { "engine": "faster-whisper", "model": "small.en", "language": "en", "initialPrompt": "" }
+}

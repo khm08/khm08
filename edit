@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+# edit — short-form talking-head pipeline (9:16, 1080x1920, 30fps, <60s)
+#
+#   ./edit <file>                 run probe -> transcribe -> reframe -> cut list,
+#                                 then STOP so the cut list can be reviewed
+#   ./edit resume <file> [opts]   apply cuts -> audio -> props -> render -> checks
+#   ./edit all <file> [opts]      full pipeline, no stop (CI / trusted defaults)
+#   ./edit <step> <file> [opts]   one step: probe transcribe reframe cuts apply
+#                                 audio props render check
+# options passed through:
+#   --hook "text"    hook title override (props step)
+#   --accent word    hook accent word (props step)
+#   --music <path>   music bed override; --music none disables (audio step)
+#   --model <name>   whisper model override (transcribe step)
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PY="$ROOT/.venv/bin/python"; [ -x "$PY" ] || PY=python3
+S="$ROOT/scripts"
+
+usage() { sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'; exit 1; }
+[ $# -ge 1 ] || usage
+
+STEP="all_gated"
+case "${1:-}" in
+  probe|transcribe|reframe|cuts|apply|audio|props|render|check|resume|all)
+    STEP="$1"; shift ;;
+esac
+FILE="${1:-}"; [ -n "$FILE" ] || usage; shift || true
+[ -f "$FILE" ] || { echo "no such file: $FILE"; exit 1; }
+NAME="$(basename "${FILE%.*}")"
+
+HOOK=() ; MUSIC=() ; MODEL=()
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --hook)   HOOK+=(--hook "$2"); shift 2 ;;
+    --accent) HOOK+=(--accent "$2"); shift 2 ;;
+    --music)  MUSIC+=(--music "$2"); shift 2 ;;
+    --model)  MODEL+=(--model "$2"); shift 2 ;;
+    *) echo "unknown option $1"; exit 1 ;;
+  esac
+done
+
+run_render() {
+  echo "== RENDER (Remotion) =="
+  mkdir -p "$ROOT/out"
+  local extra=()
+  # On machines that cannot download Remotion's bundled browser (e.g. a
+  # sandboxed cloud container), point REMOTION_BROWSER at a local Chromium.
+  [ -n "${REMOTION_BROWSER:-}" ] && extra+=(--browser-executable="$REMOTION_BROWSER" --chrome-mode=chrome-for-testing)
+  ( cd "$ROOT/motion" && npx remotion render Reel "$ROOT/out/${NAME}_final.mp4" \
+      --props="$ROOT/work/${NAME}.props.json" \
+      --codec h264 --crf "$(
+        "$PY" -c 'import json;print(json.load(open("'"$ROOT"'/style.json"))["output"]["crf"])'
+      )" --audio-bitrate 192K --concurrency 3 --log warn "${extra[@]}" )
+  echo "  -> out/${NAME}_final.mp4"
+}
+
+do_step() {
+  case "$1" in
+    probe)      "$PY" "$S/probe.py" "$FILE" ;;
+    transcribe) "$PY" "$S/transcribe.py" "$FILE" "${MODEL[@]}" ;;
+    reframe)    "$PY" "$S/reframe.py" "$FILE" ;;
+    cuts)       "$PY" "$S/build_cuts.py" "$FILE" ;;
+    apply)      "$PY" "$S/apply_cuts.py" "$FILE" ;;
+    audio)      "$PY" "$S/mix_audio.py" "$FILE" "${MUSIC[@]}" ;;
+    props)      "$PY" "$S/build_props.py" "$FILE" "${HOOK[@]}" ;;
+    render)     run_render ;;
+    check)      "$PY" "$S/post_checks.py" "$FILE" ;;
+  esac
+}
+
+case "$STEP" in
+  all)        for s in probe transcribe reframe cuts apply audio props render check; do do_step "$s"; done ;;
+  resume)     for s in apply audio props render check; do do_step "$s"; done ;;
+  all_gated)
+    for s in probe transcribe reframe cuts; do do_step "$s"; done
+    echo
+    echo ">> Review the cut list above (work/${NAME}.cuts.json)."
+    echo ">> Then run: ./edit resume \"$FILE\"   (or ./edit all \"$FILE\" next time)"
+    ;;
+  *)          do_step "$STEP" ;;
+esac
