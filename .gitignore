@@ -1,0 +1,30 @@
+# --- footage & renders: never commit video/audio media ---
+raw/*
+!raw/.gitkeep
+out/*
+!out/.gitkeep
+work/*
+!work/.gitkeep
+
+# heavy assets stay local (fonts/logo are committed; media is not)
+assets/music/*
+!assets/music/.gitkeep
+assets/sfx/*
+!assets/sfx/.gitkeep
+assets/broll/*
+!assets/broll/.gitkeep
+
+# environments / deps
+.venv/
+node_modules/
+motion/node_modules/
+motion/out/
+motion/public/work/
+
+# model caches
+.models/
+.cache/
+
+# OS noise
+.DS_Store
+Thumbs.db
